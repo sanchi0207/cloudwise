@@ -173,8 +173,8 @@ The simulator uses simplified assumptions and does not represent actual cloud-pr
 ## 9. Project Links
 
 - **GitHub Repository:** https://github.com/sanchi0207/cloudwise
-- **Live Demo:** To be added after deployment.
-- **Health Endpoint:** To be added after deployment.
+- Live Demo: https://cloudwise-imnkxqye9-cloudwise3.vercel.app/
+- Health Endpoint: https://cloudwise-imnkxqye9-cloudwise3.vercel.app/health
 - **Demo Video:** To be added.
 
 ## 10. Declaration
