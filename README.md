@@ -1,47 +1,90 @@
 # CloudWise
 
-**Student:** [YOUR FULL NAME]  
-**University roll number:** [YOUR ROLL NUMBER]  
-**Problem chosen:** 2 — CloudWise  
-**Summary:** A cloud service advisor comparing simulated costs and elastic scaling.
+**Student:** Sanchi Sangal  
+**University Roll Number:** 2500320100990  
+**Problem Chosen:** Problem 2 — CloudWise  
+**Project Type:** Individual
 
-## 1. System parameters
-All shared parameters are in `lib/config.ts`:
-- Target utilisation: 70% per instance
-- Minimum instances: 1 at every hour
+CloudWise is a cloud infrastructure decision simulator that recommends suitable cloud service and deployment models, compares five infrastructure pricing options, and simulates workload elasticity over a 24-hour traffic pattern.
+
+## 1. Features
+
+- Workload input with expected users, storage, data transfer and infrastructure requirements.
+- Three traffic templates and editable 24-hour request patterns.
+- Cloud service model recommendation: IaaS, PaaS or SaaS.
+- Deployment model recommendation: Public, Private or Hybrid.
+- Monthly cost comparison across five options:
+  - On-demand IaaS
+  - Reserved IaaS
+  - PaaS
+  - SaaS
+  - On-premise
+- Elasticity simulation with instance requirements, over-provisioning waste, estimated compute savings and scale-up delay.
+- Save and retrieve scenarios using Supabase.
+- Shareable scenario URLs.
+- Side-by-side comparison of saved scenarios.
+- REST API for workload estimation.
+
+## 2. Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Backend | Next.js Route Handlers |
+| Database | Supabase PostgreSQL |
+| Charts | Recharts |
+| Styling | CSS |
+| Deployment target | Vercel |
+
+## 3. System Parameters
+
+All pricing and simulation parameters are maintained in `lib/config.ts`.
+
+- Target utilization: 70%
+- Minimum instances: 1
 - Scale-up delay: 1 hour
-- Month: 30 days / 720 hours
+- Month duration: 30 days / 720 hours
+- IaaS instance capacities: Small 100, Medium 200, Large 400 requests/second
+- PaaS capacity: 150 requests/second per instance
+- Reserved IaaS discount: 40%
 
-## 2. Technical architecture
-- **Frontend:** Next.js React UI, deployed on Vercel Hobby (PaaS).
-- **Backend:** Next.js route handlers/serverless functions on Vercel (PaaS).
-- **Database:** Supabase Postgres free tier (managed database service / PaaS).
-- **Object storage:** Not required.
-- **Service model of this application:** PaaS because it is deployed on a managed application platform.
+All prices are simulated using the fictional ABES hackathon rate card. They are not live cloud-provider prices.
 
-## 3. Proof of zero cost
-Intended services: Vercel Hobby and Supabase Free. No credit/debit card was entered and no paid plan was started. Confirm this statement is true before submission.
+## 4. Architecture
 
-## 4. Scaling to 800 users
-The app is stateless: estimates are calculated per request and saved scenarios are stored in Supabase rather than server memory. Vercel serverless functions can scale horizontally within free-plan limits. Under a sudden 800-user burst, likely bottlenecks are function concurrency/request quotas, database connection/query capacity, and free-plan usage limits. Use connection pooling, indexes, caching for read-heavy pages, and load testing. Free-tier limits still apply.
+- **Frontend:** Collects workload details and displays recommendations, pricing and simulation results.
+- **Backend:** Processes estimation requests and applies recommendation and cost-calculation logic.
+- **Database:** Stores saved scenarios and their results in Supabase PostgreSQL.
+- **API:** Exposes endpoints for estimation, health checks and scenario management.
 
-## 5. Setup and API
-Requirements: Node.js 20.9+ and npm.
+See `ARCHITECTURE.md` and `architecture-diagram.pdf` for the architecture documentation.
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
+## 5. Recommendation Logic
 
-Set the Supabase project URL and anon key in `.env.local`. Run `supabase-schema.sql` in the Supabase SQL editor. Never commit `.env.local`.
+The recommendation engine uses workload requirements:
 
-Endpoints:
-- `GET /health` — mandatory health status JSON (also available at `GET /api/health`).
-- `POST /api/estimate` — accepts workload JSON and returns recommendation, cost breakdown, and simulator output.
-- `GET /api/scenarios` — lists saved scenarios.
-- `POST /api/scenarios` — saves a scenario.
-- `GET /api/scenarios/{id}` — retrieves a saved scenario.
+- IaaS is recommended when OS-level control is required.
+- SaaS is recommended for workloads with at least 500 users when OS-level control is not required.
+- PaaS is recommended for other workloads without OS-level control requirements.
+- Public deployment is recommended when data does not need to remain on campus.
+- Private deployment is recommended for campus-only data with up to 300 users.
+- Hybrid deployment is recommended for campus-only data with more than 300 users.
+
+Detailed rules and assumptions are available on the application's **How we decide** page.
+
+## 6. API Documentation
+
+### `GET /health`
+
+Returns the application health status.
+
+### `GET /api/health`
+
+Returns the API health status.
+
+### `POST /api/estimate`
+
+Accepts workload information and returns a recommendation, pricing breakdown and elasticity simulation.
 
 Example request:
 
@@ -57,13 +100,85 @@ Example request:
 }
 ```
 
-A traffic array can be supplied instead of a template; it must contain 24 requests-per-second values.
+A custom `traffic` array containing 24 hourly requests-per-second values can also be supplied.
 
-## 6. Important links
-- Live demo: [ADD DEPLOYED FRONTEND URL]
-- Health endpoint: [ADD DEPLOYED /api/health URL]
-- GitHub repository: [ADD PUBLIC REPOSITORY URL]
-- Demo video: [ADD 2–3 MINUTE VIDEO URL]
+### `GET /api/scenarios`
 
-## 7. Declaration
-Individual project. AI tools used: ChatGPT for planning, implementation assistance, debugging and documentation. The student must review, test, understand and be able to explain every part of the submitted code.
+Returns saved scenarios.
+
+### `POST /api/scenarios`
+
+Saves a workload scenario.
+
+### `GET /api/scenarios/{id}`
+
+Retrieves a saved scenario by its ID.
+
+## 7. Local Setup
+
+### Requirements
+
+- Node.js 20.9 or later
+- npm
+- A Supabase project
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/sanchi0207/cloudwise.git
+cd cloudwise
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a local environment file:
+
+```bash
+copy .env.example .env.local
+```
+
+Add the following variables to `.env.local` using your own Supabase project credentials:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_publishable_key
+```
+
+Run the SQL in `supabase-schema.sql` in the Supabase SQL Editor.
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open the local URL printed in the terminal.
+
+**Security:** Never commit `.env.local` or expose database credentials.
+
+## 8. Scaling Considerations
+
+The application calculates estimates per request and stores scenarios in Supabase rather than relying on server memory.
+
+Potential bottlenecks under high traffic include serverless function concurrency, request quotas and database capacity. Connection pooling, indexing, caching and load testing can help improve scalability.
+
+The simulator uses simplified assumptions and does not represent actual cloud-provider SLAs.
+
+## 9. Project Links
+
+- **GitHub Repository:** https://github.com/sanchi0207/cloudwise
+- **Live Demo:** To be added after deployment.
+- **Health Endpoint:** To be added after deployment.
+- **Demo Video:** To be added.
+
+## 10. Declaration
+
+This is an individual student project developed for the ABES Cloud Hackathon, Problem 2.
+
+AI tools were used for planning, implementation assistance, debugging and documentation. The student is responsible for reviewing, testing and understanding the submitted implementation.
