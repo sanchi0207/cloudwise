@@ -102,6 +102,9 @@ Example request:
 
 A custom `traffic` array containing 24 hourly requests-per-second values can also be supplied.
 
+
+A custom `traffic` array containing 24 hourly requests-per-second values can also be supplied.
+
 ### `GET /api/scenarios`
 
 Returns saved scenarios.
@@ -124,6 +127,7 @@ Retrieves a saved scenario by its ID.
 
 ### Installation
 
+
 Clone the repository:
 
 ```bash
@@ -137,28 +141,25 @@ Install dependencies:
 npm install
 ```
 
-Create a local environment file:
+Create your environment file:
 
-```bash
-copy .env.example .env.local
+```powershell
+Copy-Item .env.example .env.local
 ```
 
-Add the following variables to `.env.local` using your own Supabase project credentials:
+Add your Supabase URL and publishable key to `.env.local`:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_publishable_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_publishable_key
 ```
 
-Run the SQL in `supabase-schema.sql` in the Supabase SQL Editor.
-
-Start the development server:
+Run the development server:
 
 ```bash
 npm run dev
 ```
 
-Open the local URL printed in the terminal.
 
 **Security:** Never commit `.env.local` or expose database credentials.
 
@@ -172,9 +173,11 @@ The simulator uses simplified assumptions and does not represent actual cloud-pr
 
 ## 9. Project Links
 
+## 9. Project Links
+
 - **GitHub Repository:** https://github.com/sanchi0207/cloudwise
-- Live Demo: https://cloudwise-naipb9ibt-cloudwise3.vercel.app/
-Health Endpoint: https://cloudwise-naipb9ibt-cloudwise3.vercel.app/health
+- **Live Demo:** https://cloudwise-naipb9ibt-cloudwise3.vercel.app/
+- **Health Endpoint:** https://cloudwise-naipb9ibt-cloudwise3.vercel.app/health
 - **Demo Video:** To be added.
 
 ## 10. Declaration
